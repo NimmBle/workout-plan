@@ -1,4 +1,4 @@
-const CACHE_NAME = "workout-plan-v1";
+const CACHE_NAME = "workout-plan-v2";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
