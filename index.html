@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Workout Plan" />
+  <title>3-Day Full-Body Workout</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #1f2630;
+      --border: #2b3441;
+      --text: #f0f6fc;
+      --muted: #8b949e;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --green: #3fb950;
+      --green-soft: rgba(63, 185, 80, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.14);
+      --danger: #f85149;
+      --radius: 14px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+      min-height: 100%;
+    }
+
+    body {
+      padding-bottom: calc(96px + var(--safe-bottom));
+    }
+
+    /* Sticky Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(13, 17, 23, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+    }
+
+    .header-top {
+      max-width: 680px;
+      margin: 0 auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .title-group h1 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .title-group .subtitle {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .reset-btn {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .reset-btn:active {
+      transform: scale(0.97);
+      color: var(--text);
+    }
+
+    /* Tabs */
+    .tabs {
+      max-width: 680px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 9px 4px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+    }
+
+    .tab-btn span.day-hint {
+      font-size: 0.66rem;
+      font-weight: 500;
+      opacity: 0.75;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+    }
+
+    /* Workout Banner */
+    .workout-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .workout-banner-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .workout-banner h2 {
+      font-size: 1rem;
+      margin: 0;
+      font-weight: 700;
+    }
+
+    .progress-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .progress-pill.complete {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .progress-track {
+      height: 6px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .banner-meta {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+    }
+
+    /* Collapsible Warm-up Strip */
+    .warmup-box {
+      background: var(--amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      border-radius: var(--radius);
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+    }
+
+    .warmup-box summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--amber);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .warmup-box summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .warmup-box ul {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      color: var(--text);
+    }
+
+    .warmup-box li {
+      margin-bottom: 4px;
+    }
+
+    /* Exercise Card */
+    .exercise-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      transition: border-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .exercise-card.all-done {
+      border-color: rgba(63, 185, 80, 0.45);
+    }
+
+    .exercise-card.superset-start {
+      margin-bottom: 4px;
+      border-bottom-left-radius: 6px;
+      border-bottom-right-radius: 6px;
+      border-left: 3px solid var(--purple);
+    }
+
+    .exercise-card.superset-end {
+      border-top-left-radius: 6px;
+      border-top-right-radius: 6px;
+      border-left: 3px solid var(--purple);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .order-badge {
+      min-width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .exercise-card.superset-start .order-badge,
+    .exercise-card.superset-end .order-badge {
+      color: var(--purple);
+      background: var(--purple-soft);
+      border-color: rgba(167, 139, 250, 0.35);
+    }
+
+    .exercise-card.all-done .order-badge {
+      background: var(--green-soft);
+      color: var(--green);
+      border-color: rgba(63, 185, 80, 0.4);
+    }
+
+    .ex-title-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ex-name {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.25;
+    }
+
+    .ex-alt {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-style: italic;
+      margin-top: 2px;
+    }
+
+    .ex-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .badge.rest-badge {
+      color: var(--accent);
+      cursor: pointer;
+    }
+
+    .badge.rest-badge:active {
+      transform: scale(0.96);
+    }
+
+    .badge.warmup-badge {
+      color: var(--amber);
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    .badge.superset-badge {
+      color: var(--purple);
+      background: var(--purple-soft);
+      border-color: rgba(167, 139, 250, 0.3);
+    }
+
+    /* Sets Grid */
+    .sets-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .set-btn {
+      appearance: none;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 11px 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .set-btn:active {
+      transform: scale(0.96);
+    }
+
+    .set-btn.done {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    /* Weight & Log Row */
+    .log-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .log-field {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+    }
+
+    .log-field label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .log-field input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      outline: none;
+      min-width: 0;
+    }
+
+    .log-field input::placeholder {
+      color: #4b5563;
+      font-weight: 400;
+    }
+
+    /* Coaching Cue */
+    .cue-text {
+      font-size: 0.84rem;
+      color: #c9d1d9;
+      background: rgba(255, 255, 255, 0.025);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 0 0 10px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    /* Video Links */
+    .video-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .video-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 7px 11px;
+      border-radius: 9px;
+    }
+
+    .video-link .play-dot {
+      color: #ff4d4f;
+      font-size: 0.72rem;
+    }
+
+    .video-link:active {
+      transform: scale(0.97);
+      border-color: var(--accent);
+    }
+
+    /* Guide Cards */
+    .guide-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .guide-card h3 {
+      margin: 0 0 10px;
+      font-size: 0.98rem;
+      color: var(--accent);
+    }
+
+    .guide-card ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .guide-card li {
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+      color: #d0d7de;
+    }
+
+    .guide-card li:last-child {
+      margin-bottom: 0;
+    }
+
+    .guide-card strong {
+      color: var(--text);
+    }
+
+    /* Floating Rest Timer Bar */
+    .timer-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: rgba(22, 27, 34, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px calc(10px + var(--safe-bottom));
+    }
+
+    .timer-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .timer-left {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 112px;
+    }
+
+    .timer-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+    }
+
+    .timer-display {
+      font-variant-numeric: tabular-nums;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .timer-display.running {
+      color: var(--accent);
+    }
+
+    .timer-display.done {
+      color: var(--green);
+    }
+
+    .timer-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .t-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .t-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #06131c;
+    }
+
+    .t-btn:active {
+      transform: scale(0.95);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-top">
+      <div class="title-group">
+        <h1>3-Day Full-Body Workout</h1>
+        <div class="subtitle">~45–55 min · Leave 2–3 reps in reserve (RIR)</div>
+      </div>
+      <button id="resetBtn" class="reset-btn" type="button" title="Clear checked sets for this workout">Reset Day</button>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Workout sections">
+      <button class="tab-btn" data-tab="A" role="tab">Workout A<span class="day-hint">Mon</span></button>
+      <button class="tab-btn" data-tab="B" role="tab">Workout B<span class="day-hint">Wed</span></button>
+      <button class="tab-btn" data-tab="C" role="tab">Workout C<span class="day-hint">Fri</span></button>
+      <button class="tab-btn" data-tab="GUIDE" role="tab">Guide<span class="day-hint">Rules</span></button>
+    </nav>
+  </header>
+
+  <main id="app" class="container"></main>
+
+  <aside class="timer-bar" aria-label="Rest timer">
+    <div class="timer-inner">
+      <div class="timer-left">
+        <span class="timer-label">Rest</span>
+        <span id="timerDisplay" class="timer-display">0:00</span>
+      </div>
+      <div class="timer-controls">
+        <button class="t-btn" type="button" data-preset="30">30s</button>
+        <button class="t-btn" type="button" data-preset="90">90s</button>
+        <button class="t-btn" type="button" data-preset="120">2m</button>
+        <button class="t-btn" type="button" id="timerPlusBtn">+15s</button>
+        <button class="t-btn primary" type="button" id="timerToggleBtn">Start</button>
+        <button class="t-btn" type="button" id="timerClearBtn">✕</button>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    const WORKOUTS = {
+      A: {
+        title: "Workout A: Push, Squat, Horizontal Pull & Arms",
+        exercises: [
+          {
+            id: "a1",
+            order: "1",
+            name: "Low Incline Dumbbell Press",
+            sets: 3,
+            reps: "8–12",
+            restLabel: "2 min",
+            restSec: 120,
+            warmup: true,
+            links: [
+              { label: "A/B/C — 0:43", url: "https://www.youtube.com/watch?v=B12MXF0bSFo&t=43s" },
+              { label: "3x/Wk — 0:37", url: "https://www.youtube.com/watch?v=n_YW24F5HGc&t=37s" }
+            ],
+            cue: "Set bench 1–2 notches up from flat. Tuck elbows at ~45° (arrow shape, not a wide T) and press up toward your collarbone."
+          },
+          {
+            id: "a2",
+            order: "2",
+            name: "Goblet Squat",
+            alt: "progress to Barbell Squat",
+            sets: 3,
+            reps: "8–10",
+            restLabel: "2 min",
+            restSec: 120,
+            warmup: true,
+            links: [
+              { label: "3x/Wk — 2:47", url: "https://www.youtube.com/watch?v=n_YW24F5HGc&t=167s" },
+              { label: "A/B/C — 2:12", url: "https://www.youtube.com/watch?v=B12MXF0bSFo&t=132s" }
+            ],
+            cue: "Hold one dumbbell tight against your chest, brace your core, and sit between your knees. Elevate heels on small weight plates if your ankles feel tight."
+          },
+          {
+            id: "a3",
+            order: "3",
+            name: "Chest-Supported Dumbbell Row",
+            sets: 3,
+            reps: "8–12",
+            restLabel: "90 sec",
+            restSec: 90,
+            links: [
+              { label: "A/B/C — 3:31", url: "https://www.youtube.com/watch?v=B12MXF0bSFo&t=211s" }
+            ],
+            cue: "Lie chest-down on a 45° incline bench. Pull elbows back at ~45° and squeeze your shoulder blades together without curling your wrists."
+          },
+          {
+            id: "a4",
+            order: "4",
+            name: "Seated Leg Curl",
+            alt: "or Lying Leg Curl",
+            sets: 3,
+            reps: "10–12",
+            restLabel: "90 sec",
+            restSec: 90,
+            links: [
+              { label: "A/B/C — 5:22", url: "https://www.youtube.com/watch?v=B12MXF0bSFo&t=322s" }
+            ],
+            cue: "Stop slightly short of locking your knees straight at the start of each rep so your hamstrings—not your calves—do the work."
+          },
+          {
+            id: "a5a",
+            order: "5a",
+            name: "Incline Dumbbell Curl",
+            superset: "start",
+            sets: 3,
+            reps: "10–12",
+            restLabel: "30 sec",
+            restSec: 30,
+            links: [
+              { label: "A/B/C — 7:18", url: "https://www.youtube.com/watch?v=B12MXF0bSFo&t=438s" },
+              { label: "3x/Wk — 11:19", url: "https://www.youtube.com/watch?v=n_YW24F5HGc&t=679s" }
+            ],
+            cue: "Sit back on a 45–60° incline bench with arms hanging behind your torso for a deep bicep stretch."
+          },
+          {
+            id: "a5b",
+            order: "5b",
+            name: "Overhead Dumbbell Tricep Extension",
+            superset: "end",
+            sets: 3,
+            reps: "10–12",
+            restLabel: "90 sec",
+            restSec: 90,
+            links: [
+              { label: "A/B/C — 7:18", url: "https://www.youtube.com/watch?v=B12MXF0bSFo&t=438s" },
+              { label: "3x/Wk — 11:19", url: "https://www.youtube.com/watch?v=n_YW24F5HGc&t=679s" }
+            ],
+            cue: "Perform immediately after curls. Keep elbows pointed upward to target the long head of the triceps."
+          }
+        ]
+      },
+      B: {
+        title: "Workout B: Horizontal Press, Hinge, Vertical Pull & Shoulders",
+        exercises: [
+          {
+            id: "b1",
+            order: "1",
+            name: "Flat Dumbbell Bench Press",
+            sets: 3,
+            reps: "8–12",
+            restLabel: "2 min",
+            restSec: 120,
+            warmup: true,
+            links: [
+              { label: "DB Form — 0:00", url: "https://www.youtube.com/watch?v=QsYre__-aro" },
+              { label: "A/B/C — 8:20", url: "https://www.youtube.com/watch?v=B12MXF0bSFo&t=500s" }
+            ],
+            cue: "Lower dumbbells with control until your upper arms are slightly below parallel to the floor, then press smoothly without clanking weights together."
+          },
+          {
+            id: "b2",
+            order: "2",
+            name: "Dumbbell Romanian Deadlift (RDL)",
+            sets: 3,
+            reps: "8–10",
+            restLabel: "2 min",
+            restSec: 120,
+            warmup: true,
+            links: [
+              { label: "3x/Wk — 6:00", url: "https://www.youtube.com/watch?v=n_YW24F5HGc&t=360s" },
+              { label: "A/B/C — 9:10", url: "https://www.youtube.com/watch?v=B12MXF0bSFo&t=550s" }
+            ],
+            cue: "Stand hip-width apart with soft knees. Push your hips straight back while sliding the dumbbells down your thighs; stop as soon as your hips stop moving backward."
+          },
+          {
+            id: "b3",
+            order: "3",
+            name: "Wide-Grip Lat Pulldown",
+            sets: 3,
+            reps: "8–12",
+            restLabel: "90 sec",
+            restSec: 90,
+            links: [
+              { label: "A/B/C — 10:12", url: "https://www.youtube.com/watch?v=B12MXF0bSFo&t=612s" }
+            ],
+            cue: "Use a grip slightly wider than shoulder-width, lean back slightly, and pull the bar to your upper chest while driving elbows down."
+          },
+          {
+            id: "b4",
+            order: "4",
+            name: "Glute-Focused Walking Lunges",
+            sets: 3,
+            reps: "8–10 / leg",
+            restLabel: "90 sec",
+            restSec: 90,
+            links: [
+              { label: "A/B/C — 10:48", url: "https://www.youtube.com/watch?v=B12MXF0bSFo&t=648s" }
+            ],
+            cue: "Take a slightly longer step and lean your torso forward ~15° with a flat back so your glutes take the load instead of just your knees."
+          },
+          {
+            id: "b5a",
+            order: "5a",
+            name: "Cable Lateral Raise",
+            alt: "or Dumbbell",
+            superset: "start",
+            sets: 3,
+            reps: "12–15",
+            restLabel: "30 sec",
+            restSec: 30,
+            links: [
+              { label: "A/B/C — 11:23", url: "https://www.youtube.com/watch?v=B12MXF0bSFo&t=683s" },
+              { label: "3x/Wk — 9:15", url: "https://www.youtube.com/watch?v=n_YW24F5HGc&t=555s" }
+            ],
+            cue: "Raise arms out to your sides in a slight Y-angle with light weight—avoid swinging your torso."
+          },
+          {
+            id: "b5b",
+            order: "5b",
+            name: "Reverse Crunch",
+            superset: "end",
+            sets: 3,
+            reps: "10–15",
+            restLabel: "90 sec",
+            restSec: 90,
+            links: [
+              { label: "A/B/C — 11:34", url: "https://www.youtube.com/watch?v=B12MXF0bSFo&t=694s" }
+            ],
+            cue: "Lie on a bench or mat, bend knees to 90°, and curl your pelvis/tailbone upward toward your ribs rather than just swinging your legs."
+          }
+        ]
+      },
+      C: {
+        title: "Workout C: Overhead Press, Lat Row, Glutes/Quads & Core",
+        exercises: [
+          {
+            id: "c1",
+            order: "1",
+            name: "Seated Dumbbell Shoulder Press",
+            sets: 3,
+            reps: "8–12",
+            restLabel: "2 min",
+            restSec: 120,
+            warmup: true,
+            links: [
+              { label: "A/B/C — 12:56", url: "https://www.youtube.com/watch?v=B12MXF0bSFo&t=776s" }
+            ],
+            cue: "Set the bench 1–2 notches back from fully upright to protect your shoulders; keep elbows slightly in front of your torso as you lower."
+          },
+          {
+            id: "c2",
+            order: "2",
+            name: "Single-Arm Dumbbell Row",
+            alt: "or Assisted Pull-Up",
+            sets: 3,
+            reps: "8–12 / side",
+            restLabel: "90 sec",
+            restSec: 90,
+            warmup: true,
+            links: [
+              { label: "A/B/C — 13:31", url: "https://www.youtube.com/watch?v=B12MXF0bSFo&t=811s" },
+              { label: "3x/Wk — 4:32", url: "https://www.youtube.com/watch?v=n_YW24F5HGc&t=272s" }
+            ],
+            cue: "Keep your elbow tucked close to your side and sweep the dumbbell back toward your hip to emphasize the lats."
+          },
+          {
+            id: "c3",
+            order: "3",
+            name: "Barbell or Dumbbell Hip Thrust",
+            alt: "or Step-Ups",
+            sets: 3,
+            reps: "10–15",
+            restLabel: "90 sec",
+            restSec: 90,
+            links: [
+              { label: "A/B/C — 14:20", url: "https://www.youtube.com/watch?v=B12MXF0bSFo&t=860s" }
+            ],
+            cue: "Rest upper back on a bench, brace your ribs down so your lower back doesn't arch, and squeeze glutes hard at the top."
+          },
+          {
+            id: "c4",
+            order: "4",
+            name: "Leg Extension",
+            sets: 3,
+            reps: "10–15",
+            restLabel: "90 sec",
+            restSec: 90,
+            links: [
+              { label: "A/B/C — 15:22", url: "https://www.youtube.com/watch?v=B12MXF0bSFo&t=922s" }
+            ],
+            cue: "Control the weight on the way down; if your machine seat reclines slightly, lean back to stretch the upper quad (rectus femoris)."
+          },
+          {
+            id: "c5",
+            order: "5",
+            name: "Seated Cable Fly",
+            alt: "or Pec Deck",
+            sets: 3,
+            reps: "10–15",
+            restLabel: "90 sec",
+            restSec: 90,
+            links: [
+              { label: "A/B/C — 15:57", url: "https://www.youtube.com/watch?v=B12MXF0bSFo&t=957s" }
+            ],
+            cue: "Keep a slight bend in your elbows and focus on bringing your biceps together rather than pushing with your hands."
+          },
+          {
+            id: "c6a",
+            order: "6a",
+            name: "Standing Calf Raise",
+            superset: "start",
+            sets: 3,
+            reps: "12–15",
+            restLabel: "30 sec",
+            restSec: 30,
+            links: [
+              { label: "A/B/C — 16:31", url: "https://www.youtube.com/watch?v=B12MXF0bSFo&t=991s" },
+              { label: "3x/Wk — 11:00", url: "https://www.youtube.com/watch?v=n_YW24F5HGc&t=660s" }
+            ],
+            cue: "Use a calf machine, leg press, or step with straight knees. Pause for 1–2 seconds in the deep stretch at the bottom of every rep."
+          },
+          {
+            id: "c6b",
+            order: "6b",
+            name: "Deadbug",
+            alt: "or Reverse Cable Fly",
+            superset: "end",
+            sets: 3,
+            reps: "8–10 / side",
+            restLabel: "90 sec",
+            restSec: 90,
+            links: [
+              { label: "3x/Wk — 10:32", url: "https://www.youtube.com/watch?v=n_YW24F5HGc&t=632s" },
+              { label: "A/B/C — 17:15", url: "https://www.youtube.com/watch?v=B12MXF0bSFo&t=1035s" }
+            ],
+            cue: "Press your lower back flat into the floor and slowly extend opposite arm and leg without letting your back arch."
+          }
+        ]
+      }
+    };
+
+    const STORAGE_KEY = "workout_plan_state_v1";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return { tab: "A", checked: {}, weights: {}, repsNote: {} };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    const state = loadState();
+    if (!state.checked) state.checked = {};
+    if (!state.weights) state.weights = {};
+    if (!state.repsNote) state.repsNote = {};
+
+    const appEl = document.getElementById("app");
+    const resetBtn = document.getElementById("resetBtn");
+    const tabBtns = document.querySelectorAll(".tab-btn");
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function render() {
+      tabBtns.forEach((btn) => {
+        const isActive = btn.dataset.tab === state.tab;
+        btn.classList.toggle("active", isActive);
+        btn.setAttribute("aria-selected", isActive ? "true" : "false");
+      });
+
+      resetBtn.classList.toggle("hidden", state.tab === "GUIDE");
+
+      if (state.tab === "GUIDE") {
+        renderGuide();
+      } else {
+        renderWorkout(state.tab);
+      }
+    }
+
+    function renderWorkout(key) {
+      const workout = WORKOUTS[key];
+      const totalSets = workout.exercises.reduce((sum, ex) => sum + ex.sets, 0);
+      let doneSets = 0;
+
+      workout.exercises.forEach((ex) => {
+        for (let i = 1; i <= ex.sets; i++) {
+          if (state.checked[`${ex.id}_${i}`]) doneSets++;
+        }
+      });
+
+      const pct = totalSets ? Math.round((doneSets / totalSets) * 100) : 0;
+
+      let html = `
+        <section class="workout-banner">
+          <div class="workout-banner-row">
+            <h2>${escapeHtml(workout.title)}</h2>
+            <span class="progress-pill ${doneSets === totalSets ? "complete" : ""}">${doneSets} / ${totalSets} sets</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${pct}%"></div>
+          </div>
+          <div class="banner-meta">
+            <span>Tap a set to check off &amp; start rest timer</span>
+          </div>
+        </section>
+
+        <details class="warmup-box">
+          <summary>
+            <span>Warm-Up Protocol (Before Exercise 1 &amp; 2)</span>
+            <span>▾</span>
+          </summary>
+          <ul>
+            <li><strong>Set 1:</strong> 10 reps at ~50% of your working weight</li>
+            <li><strong>Set 2:</strong> 4–5 reps at ~75% of your working weight</li>
+            <li>Rest 60–90 seconds, then begin your 3 working sets.</li>
+          </ul>
+        </details>
+      `;
+
+      workout.exercises.forEach((ex) => {
+        let exDoneCount = 0;
+        for (let i = 1; i <= ex.sets; i++) {
+          if (state.checked[`${ex.id}_${i}`]) exDoneCount++;
+        }
+        const allDone = exDoneCount === ex.sets;
+        const supersetClass = ex.superset === "start"
+          ? "superset-start"
+          : ex.superset === "end"
+            ? "superset-end"
+            : "";
+
+        const setButtons = Array.from({ length: ex.sets }, (_, idx) => {
+          const num = idx + 1;
+          const setKey = `${ex.id}_${num}`;
+          const isDone = !!state.checked[setKey];
+          return `
+            <button
+              type="button"
+              class="set-btn ${isDone ? "done" : ""}"
+              data-set-key="${setKey}"
+              data-rest="${ex.restSec}"
+            >
+              ${isDone ? "✓" : "○"} Set ${num}
+            </button>
+          `;
+        }).join("");
+
+        const videoLinks = ex.links.map((l) => `
+          <a class="video-link" href="${l.url}" target="_blank" rel="noopener noreferrer">
+            <span class="play-dot">▶</span>${escapeHtml(l.label)}
+          </a>
+        `).join("");
+
+        html += `
+          <article class="exercise-card ${allDone ? "all-done" : ""} ${supersetClass}">
+            <div class="card-head">
+              <div class="order-badge">${escapeHtml(ex.order)}</div>
+              <div class="ex-title-wrap">
+                <h3 class="ex-name">${escapeHtml(ex.name)}</h3>
+                ${ex.alt ? `<div class="ex-alt">(${escapeHtml(ex.alt)})</div>` : ""}
+                <div class="ex-badges">
+                  <span class="badge">${ex.sets} × ${escapeHtml(ex.reps)}</span>
+                  <button type="button" class="badge rest-badge" data-start-rest="${ex.restSec}" title="Start ${escapeHtml(ex.restLabel)} rest timer">⏱ ${escapeHtml(ex.restLabel)}</button>
+                  ${ex.warmup ? `<span class="badge warmup-badge">Warm-up first</span>` : ""}
+                  ${ex.superset ? `<span class="badge superset-badge">Superset</span>` : ""}
+                </div>
+              </div>
+            </div>
+
+            <div class="sets-row">${setButtons}</div>
+
+            <div class="log-row">
+              <div class="log-field">
+                <label for="w_${ex.id}">Weight</label>
+                <input
+                  id="w_${ex.id}"
+                  type="text"
+                  inputmode="decimal"
+                  placeholder="e.g. 12.5 kg"
+                  value="${escapeHtml(state.weights[ex.id] || "")}"
+                  data-weight-id="${ex.id}"
+                />
+              </div>
+              <div class="log-field">
+                <label for="r_${ex.id}">Last</label>
+                <input
+                  id="r_${ex.id}"
+                  type="text"
+                  placeholder="e.g. 10,10,9"
+                  value="${escapeHtml(state.repsNote[ex.id] || "")}"
+                  data-reps-id="${ex.id}"
+                />
+              </div>
+            </div>
+
+            <p class="cue-text">${escapeHtml(ex.cue)}</p>
+            <div class="video-links">${videoLinks}</div>
+          </article>
+        `;
+      });
+
+      appEl.innerHTML = html;
+    }
+
+    function renderGuide() {
+      appEl.innerHTML = `
+        <section class="guide-card">
+          <h3>Schedule &amp; Effort (RPE)</h3>
+          <ul>
+            <li><strong>Schedule:</strong> 3 days per week on non-consecutive days (e.g., <strong>Monday = Workout A</strong>, <strong>Wednesday = Workout B</strong>, <strong>Friday = Workout C</strong>).</li>
+            <li><strong>Session Duration:</strong> ~45–55 minutes.</li>
+            <li><strong>Effort Level:</strong> Stop <strong>2–3 reps shy of muscular failure</strong> on every set during your first 2–3 weeks while learning form.</li>
+          </ul>
+        </section>
+
+        <section class="guide-card">
+          <h3>Warm-Up Protocol (Before Exercise 1 &amp; 2)</h3>
+          <ul>
+            <li><strong>Set 1:</strong> 10 reps at ~50% of your working weight.</li>
+            <li><strong>Set 2:</strong> 4–5 reps at ~75% of your working weight.</li>
+            <li>Rest <strong>60–90 seconds</strong>, then begin your 3 working sets.</li>
+          </ul>
+        </section>
+
+        <section class="guide-card">
+          <h3>1. Double Progression</h3>
+          <ul>
+            <li>Choose a weight where you can perform the bottom of the rep range (e.g., <strong>8 reps</strong> on an 8–12 rep exercise) with good form and 2 reps left in the tank.</li>
+            <li>Each week, aim to add <strong>1–2 reps per set</strong> until you reach the top of the rep range (e.g., <strong>12 reps</strong>) across all 3 sets.</li>
+            <li>Once you hit the top of the range on all 3 sets, increase the weight by the smallest increment available (<strong>2–2.5 kg / 5 lbs</strong>) and drop back down to 8 reps.</li>
+          </ul>
+        </section>
+
+        <section class="guide-card">
+          <h3>2. When to Upgrade Exercises</h3>
+          <ul>
+            <li><strong>Goblet Squat → Barbell Back Squat:</strong> Once you can comfortably complete 3 × 10 with ~40–50% of your bodyweight.</li>
+            <li><strong>Dumbbell RDL → Barbell RDL:</strong> Once your grip becomes the limiting factor or you max out the available dumbbells for 10 clean reps.</li>
+            <li><strong>Month 2 Intensity Boost:</strong> After 4 weeks of solid technique, you may add 3–5 controlled half-reps in the stretched position at the end of your final set on rows, pulldowns, and chest flies.</li>
+          </ul>
+        </section>
+
+        <section class="guide-card">
+          <h3>3. Muscle-Building Nutrition Basics</h3>
+          <ul>
+            <li><strong>Calories:</strong> Aim for a slight daily calorie surplus of <strong>+250 to +300 kcal</strong> above maintenance (targeting ~0.25–0.5 kg / 0.5–1 lb gain per week).</li>
+            <li><strong>Protein:</strong> Aim for <strong>1.6–2.0 grams of protein per kilogram</strong> of bodyweight daily.</li>
+            <li><strong>Sleep &amp; Recovery:</strong> Aim for <strong>7–9 hours</strong> of sleep per night—muscle tissue repairs and grows while you rest, not while you are in the gym.</li>
+          </ul>
+        </section>
+      `;
+    }
+
+    // Event delegation for sets, rest badges, and inputs
+    appEl.addEventListener("click", (e) => {
+      const setBtn = e.target.closest("[data-set-key]");
+      if (setBtn) {
+        const key = setBtn.dataset.setKey;
+        const nextVal = !state.checked[key];
+        state.checked[key] = nextVal;
+        saveState();
+        render();
+        if (nextVal) {
+          const restSec = parseInt(setBtn.dataset.rest, 10);
+          if (restSec > 0) startTimer(restSec);
+        }
+        return;
+      }
+
+      const restBadge = e.target.closest("[data-start-rest]");
+      if (restBadge) {
+        const restSec = parseInt(restBadge.dataset.startRest, 10);
+        if (restSec > 0) startTimer(restSec);
+      }
+    });
+
+    appEl.addEventListener("input", (e) => {
+      if (e.target.dataset.weightId) {
+        state.weights[e.target.dataset.weightId] = e.target.value;
+        saveState();
+      } else if (e.target.dataset.repsId) {
+        state.repsNote[e.target.dataset.repsId] = e.target.value;
+        saveState();
+      }
+    });
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.tab = btn.dataset.tab;
+        saveState();
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    resetBtn.addEventListener("click", () => {
+      const workout = WORKOUTS[state.tab];
+      if (!workout) return;
+      workout.exercises.forEach((ex) => {
+        for (let i = 1; i <= ex.sets; i++) {
+          delete state.checked[`${ex.id}_${i}`];
+        }
+      });
+      saveState();
+      render();
+    });
+
+    // Rest Timer (uses wall-clock target so backgrounding phone doesn't drift)
+    const timerDisplay = document.getElementById("timerDisplay");
+    const timerToggleBtn = document.getElementById("timerToggleBtn");
+    const timerPlusBtn = document.getElementById("timerPlusBtn");
+    const timerClearBtn = document.getElementById("timerClearBtn");
+
+    let timerRemaining = 0;
+    let timerEndAt = null;
+    let timerInterval = null;
+    let timerRunning = false;
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.ceil(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}:${r < 10 ? "0" : ""}${r}`;
+    }
+
+    function playDoneCue() {
+      if (navigator.vibrate) {
+        navigator.vibrate([180, 90, 180]);
+      }
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.36);
+      } catch (_) {}
+    }
+
+    function updateTimerUI(finished = false) {
+      timerDisplay.textContent = formatTime(timerRemaining);
+      timerDisplay.classList.toggle("running", timerRunning);
+      timerDisplay.classList.toggle("done", finished);
+      timerToggleBtn.textContent = timerRunning ? "Pause" : "Start";
+    }
+
+    function tickTimer() {
+      if (!timerRunning || timerEndAt === null) return;
+      const left = (timerEndAt - Date.now()) / 1000;
+      if (left <= 0) {
+        timerRemaining = 0;
+        timerRunning = false;
+        timerEndAt = null;
+        clearInterval(timerInterval);
+        timerInterval = null;
+        updateTimerUI(true);
+        playDoneCue();
+      } else {
+        timerRemaining = left;
+        updateTimerUI(false);
+      }
+    }
+
+    function startTimer(seconds) {
+      if (typeof seconds === "number") {
+        timerRemaining = seconds;
+      } else if (timerRemaining <= 0) {
+        timerRemaining = 90;
+      }
+      timerEndAt = Date.now() + timerRemaining * 1000;
+      timerRunning = true;
+      clearInterval(timerInterval);
+      timerInterval = setInterval(tickTimer, 250);
+      updateTimerUI(false);
+    }
+
+    function pauseTimer() {
+      if (!timerRunning) return;
+      timerRemaining = Math.max(0, (timerEndAt - Date.now()) / 1000);
+      timerRunning = false;
+      timerEndAt = null;
+      clearInterval(timerInterval);
+      timerInterval = null;
+      updateTimerUI(false);
+    }
+
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        startTimer(parseInt(btn.dataset.preset, 10));
+      });
+    });
+
+    timerPlusBtn.addEventListener("click", () => {
+      if (timerRunning && timerEndAt !== null) {
+        timerEndAt += 15000;
+        tickTimer();
+      } else {
+        timerRemaining += 15;
+        updateTimerUI(false);
+      }
+    });
+
+    timerToggleBtn.addEventListener("click", () => {
+      if (timerRunning) pauseTimer();
+      else startTimer();
+    });
+
+    timerClearBtn.addEventListener("click", () => {
+      pauseTimer();
+      timerRemaining = 0;
+      updateTimerUI(false);
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && timerRunning) tickTimer();
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
+
+    render();
+    updateTimerUI(false);
+  </script>
+</body>
+</html>

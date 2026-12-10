@@ -1,0 +1,17 @@
+{
+  "name": "3-Day Full-Body Workout",
+  "short_name": "Workout",
+  "description": "3-Day Science-Based Full-Body Workout Routine",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#0d1117",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
